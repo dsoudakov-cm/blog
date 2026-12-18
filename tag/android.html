@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="english">
+        <head>
+                        <meta charset="utf-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <meta name="generator" content="Pelican" />
+                        <title>DS Blog - Android</title>
+                        <link rel="stylesheet" href="../theme/css/main.css" />
+                                <link href="https://dsoudakov-cm.github.io/blog/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="DS Blog Atom Feed" />
+        </head>
+
+        <body id="index" class="home">
+                <header id="banner" class="body">
+                        <h1><a href="../">DS Blog</a></h1>
+                        <nav><ul>
+                                                <li><a href="../category/notes.html">Notes</a></li>
+                                                <li><a href="../category/technology.html">Technology</a></li>
+                                                <li><a href="../category/tutorials.html">Tutorials</a></li>
+                        </ul></nav>
+                </header><!-- /#banner -->
+
+                <aside id="featured" class="body">
+                    <article>
+                        <h1 class="entry-title"><a href="../matrixscr-android.html">Bringing MatrixScr from Windows to a Pixel 5</a></h1>
+<footer class="post-info">
+        <abbr class="published" title="2026-12-18T17:55:00-05:00">
+                Published: Fri 18 December 2026
+        </abbr>
+
+                <address class="vcard author">
+                        By                                 <a class="url fn" href="../author/ds.html">DS</a>
+                </address>
+        <p>In <a href="../category/technology.html">Technology</a>.</p>
+<p>tags: <a href="../tag/android.html">Android</a> <a href="../tag/rust.html">Rust</a> <a href="../tag/opengl.html">OpenGL</a> <a href="../tag/matrixscr.html">MatrixScr</a> </p>        
+</footer><!-- /.post-info --><p>The first time I ran MatrixScr on my Pixel 5, the green letters came pouring down exactly as I'd hoped. They just seemed to be falling out of a black shelf. Across the top of the screen, a strip of pixels was doing absolutely nothing.</p>
+<p>That little strip gave me a surprisingly good test for the port. Could I get the rain to fill the display right up to the camera hole, even when Android started the screen saver on its own?</p>
+<p><img src="../images/matrixscr-rain.png" alt="Columns of green glyphs at different depths in the Windows version of MatrixScr" style="display:block;width:100%;height:auto"></p>
+<p><em>The original Windows version. The closest letters sweep past you as you fly through the rain.</em></p>
+<h2>Keeping the rain in Rust</h2>
+<p>MatrixScr started as a Windows screen saver. The part I wanted to keep was the way it feels to move through the columns. Pick a nearby letter and watch how quickly it slips out of view. Behind it, you can still follow a distant column for several seconds.</p>
+<p>The Rust code already knew where each letter belonged and how to draw the 53 glyphs. I kept that code and gave it a new way to talk to the screen. On Android, Java allocates a buffer, Rust fills it with the vertices for each frame through JNI, and OpenGL ES draws them. The <a href="https://github.com/dsoudakov-cm/MatrixScr/blob/4d484117f98a2b8b2e943ece1846528427de7f78/src/android.rs">Rust bridge</a> is short enough to read in one sitting.</p>
+<p>I built the APK on an Omarchy VM running on an old Dell Latitude E7440, with the Pixel connected over USB. That meant I could make a change on the laptop, install it with ADB and see the result on the actual display.</p>
+<h2>Three ways to watch it</h2>
+<p>Tap the rain in the app to adjust the camera, speed and colours. You can also use the same scene as a live wallpaper or let Android launch it as a screen saver while charging. I added a way to pin a separate style for the screen saver so experimenting with a fast barrel roll in the app wouldn't leave me with a spinning bedside clock.</p>
+<p>The app and the system screen saver each have their own window. Hiding the status bar still left the camera cutout to deal with. I put the <a href="https://github.com/dsoudakov-cm/MatrixScr/blob/4d484117f98a2b8b2e943ece1846528427de7f78/android/Rain.java">edge-to-edge setup</a> in one place and used it for both windows. On the Pixel, the rain now fills the 1080 × 2340 display around the camera hole.</p>
+<h2>A dimmer switch for the letters</h2>
+<p>The next surprise came when I left the phone charging. Changing the window brightness had no effect in the system screen saver. So I moved the dimmer into the shader. The line that made the difference was tiny.</p>
+<div class="highlight"><pre><span></span><code>color = tint.bgr * intensity;
+</code></pre></div>
+
+<p>The default screen saver intensity is 25%. Optional night mode brings it down to 5% from 10 pm to 7 am. Those percentages describe the colour multiplier for each glyph. Bright letters can still overlap, and the phone's brightness slider still matters.</p>
+<h2>Half an hour on the charger</h2>
+<p>I ran version 0.2.1 as the system screen saver for 30 minutes on the Pixel 5 with Android 14. At the 30 FPS setting, the samples averaged <strong>30.03 FPS</strong>. Memory peaked at 76.6 MiB and ended at 75.2 MiB. The battery temperature rose from 25.3 °C to 28.2 °C.</p>
+<p>The phone gained five percentage points of charge during the run, so I can't tell you how long it would last on battery. I also haven't tested overnight burn-in. For a bedside setup, I'd start with the 15-minute timer.</p>
+<p>I tested the shader dimming separately in version 0.2.2. The Pixel started the screen saver automatically, rendered the dimmed scene at 29.95 FPS and dismissed it with a touch. That was the test I wanted when I first spotted the black strip.</p>
+<h2>Try it</h2>
+<p>The <a href="https://github.com/dsoudakov-cm/MatrixScr/tree/android">Android branch</a> has the <a href="https://github.com/dsoudakov-cm/MatrixScr/blob/android/android/README.md">build and install instructions</a> and <a href="https://github.com/dsoudakov-cm/MatrixScr/tree/android/android/tests">test notes with the raw measurements</a>. You'll need Android 7 or later and OpenGL ES 2.0.</p>
+<p>Once installed, open MatrixScr, tap the rain and scroll to the screen saver settings. Choose MatrixScr and the charging trigger, plug in the phone, then let the display time out on its own. Pressing the power button usually skips the very thing you're trying to see.</p>                    </article>
+                </aside><!-- /#featured -->
+                <section id="extras" class="body">
+                                <div class="blogroll">
+                                        <h2>links</h2>
+                                        <ul>
+                                                        <li><a href="https://chat.openai.com/">ChatGPT</a></li>
+                                        </ul>
+                                </div><!-- /.blogroll -->
+                                <div class="social">
+                                        <h2>social</h2>
+                                        <ul>
+                                                        <li><a href="https://dsoudakov-cm.github.io/blog/feeds/all.atom.xml" type="application/atom+xml" rel="alternate">atom feed</a></li>
+
+                                                        <li><a href="https://x.com/CircMaterials">CircularMaterials</a></li>
+                                        </ul>
+                                </div><!-- /.social -->
+                </section><!-- /#extras -->
+
+                <footer id="contentinfo" class="body">
+                        <address id="about" class="vcard body">
+                                Proudly powered by <a rel="nofollow" href="https://getpelican.com/">Pelican</a>, which takes great advantage of <a rel="nofollow" href="https://www.python.org/">Python</a>.
+                        </address><!-- /#about -->
+
+                        <p>The theme is by <a rel="nofollow" href="https://www.smashingmagazine.com/2009/08/designing-a-html-5-layout-from-scratch/">Smashing Magazine</a>, thanks!</p>
+                </footer><!-- /#contentinfo -->
+
+        </body>
+</html>
